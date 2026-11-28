@@ -390,3 +390,85 @@ land.json 은 map.png + mask.png 를 원본 규칙(SetLand)으로 계산한 땅 
 | game/assets/gfx/emote/Juggle.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Juggle.png | GFDL 1.2 |
 | game/assets/gfx/emote/Bubble.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Bubble.png | GFDL 1.2 |
 | game/assets/gfx/emote/Happy.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Happy.png | GFDL 1.2 |
+| game/assets/ui/Target.png | hedgewars-src/share/hedgewars/Data/Graphics/Target.png | GFDL 1.2 |
+| game/assets/gfx/hand/amCluster.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amCluster.png | GFDL 1.2 |
+| game/assets/gfx/hand/amMortar.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amMortar.png | GFDL 1.2 |
+| game/assets/gfx/hand/amMelon.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amMelon.png | GFDL 1.2 |
+| game/assets/gfx/hand/amHellish.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amHellish.png | GFDL 1.2 |
+| game/assets/gfx/hand/amMolotov.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amMolotov.png | GFDL 1.2 |
+| game/assets/gfx/hand/amCheese.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amCheese.png | GFDL 1.2 |
+| game/assets/gfx/hand/amSnowball.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amSnowball.png | GFDL 1.2 |
+| game/assets/gfx/hand/amDrill.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amDrill.png | GFDL 1.2 |
+| game/assets/gfx/hand/amShoryuken.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amShoryuken.png | GFDL 1.2 |
+| game/assets/gfx/hand/amWhip.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amWhip.png | GFDL 1.2 |
+| game/assets/gfx/hand/amBaseball.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amBaseball.png | GFDL 1.2 |
+| game/assets/gfx/hand/amHammer.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amHammer.png | GFDL 1.2 |
+| game/assets/gfx/hand/amMine.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amMine.png | GFDL 1.2 |
+| game/assets/gfx/hand/amDynamite.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amDynamite.png | GFDL 1.2 |
+| game/assets/gfx/hand/amSMine.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amSMine.png | GFDL 1.2 |
+| game/assets/gfx/hand/amConstruction.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amConstruction.png | GFDL 1.2 |
+| game/assets/gfx/hand/amAirAttack.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amAirAttack.png | GFDL 1.2 |
+| game/assets/gfx/hand/amGirderRange.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/amGirder.png | GFDL 1.2 |
+| game/assets/gfx/arms/ClBomb.png | hedgewars-src/share/hedgewars/Data/Graphics/ClBomb.png | GFDL 1.2 |
+| game/assets/gfx/arms/ClParticle.png | hedgewars-src/share/hedgewars/Data/Graphics/ClParticle.png | GFDL 1.2 |
+| game/assets/gfx/arms/Mortar.png | hedgewars-src/share/hedgewars/Data/Graphics/Mortar.png | GFDL 1.2 |
+| game/assets/gfx/arms/Watermelon.png | hedgewars-src/share/hedgewars/Data/Graphics/Watermelon.png | GFDL 1.2 |
+| game/assets/gfx/arms/HellishBomb.png | hedgewars-src/share/hedgewars/Data/Graphics/HellishBomb.png | GFDL 1.2 |
+| game/assets/gfx/arms/Molotov.png | hedgewars-src/share/hedgewars/Data/Graphics/Molotov.png | GFDL 1.2 |
+| game/assets/gfx/arms/cheese.png | hedgewars-src/share/hedgewars/Data/Graphics/cheese.png | GFDL 1.2 |
+| game/assets/gfx/arms/Snowball.png | hedgewars-src/share/hedgewars/Data/Graphics/Snowball.png | GFDL 1.2 |
+| game/assets/gfx/arms/Drill.png | hedgewars-src/share/hedgewars/Data/Graphics/Drill.png | GFDL 1.2 |
+| game/assets/gfx/arms/MineOff.png | hedgewars-src/share/hedgewars/Data/Graphics/MineOff.png | GFDL 1.2 |
+| game/assets/gfx/arms/MineOn.png | hedgewars-src/share/hedgewars/Data/Graphics/MineOn.png | GFDL 1.2 |
+| game/assets/gfx/arms/MineDead.png | hedgewars-src/share/hedgewars/Data/Graphics/MineDead.png | GFDL 1.2 |
+| game/assets/gfx/arms/SMineOff.png | hedgewars-src/share/hedgewars/Data/Graphics/SMineOff.png | GFDL 1.2 |
+| game/assets/gfx/arms/SMineOn.png | hedgewars-src/share/hedgewars/Data/Graphics/SMineOn.png | GFDL 1.2 |
+| game/assets/gfx/arms/dynamite.png | hedgewars-src/share/hedgewars/Data/Graphics/dynamite.png | GFDL 1.2 |
+| game/assets/gfx/arms/dynamiteDefused.png | hedgewars-src/share/hedgewars/Data/Graphics/dynamiteDefused.png | GFDL 1.2 |
+| game/assets/gfx/arms/Explosives.png | hedgewars-src/share/hedgewars/Data/Graphics/Explosives.png | GFDL 1.2 |
+| game/assets/gfx/arms/ExplosivesRoll.png | hedgewars-src/share/hedgewars/Data/Graphics/ExplosivesRoll.png | GFDL 1.2 |
+| game/assets/gfx/arms/Airplane.png | hedgewars-src/share/hedgewars/Data/Graphics/Airplane.png | GFDL 1.2 |
+| game/assets/gfx/arms/AirBomb.png | hedgewars-src/share/hedgewars/Data/Graphics/AirBomb.png | GFDL 1.2 |
+| game/assets/gfx/arms/amAirplane.png | hedgewars-src/share/hedgewars/Data/Graphics/amAirplane.png | GFDL 1.2 |
+| game/assets/gfx/arms/amGirder.png | hedgewars-src/share/hedgewars/Data/Graphics/amGirder.png | GFDL 1.2 |
+| game/assets/gfx/arms/Switch.png | hedgewars-src/share/hedgewars/Data/Graphics/Switch.png | GFDL 1.2 |
+| game/assets/gfx/arms/Flame.png | hedgewars-src/share/hedgewars/Data/Graphics/Flame.png | GFDL 1.2 |
+| game/assets/gfx/arms/SmokeWhite.png | hedgewars-src/share/hedgewars/Data/Graphics/SmokeWhite.png | GFDL 1.2 |
+| game/assets/gfx/arms/Case.png | hedgewars-src/share/hedgewars/Data/Graphics/Case.png | GFDL 1.2 |
+| game/assets/gfx/arms/FirstAid.png | hedgewars-src/share/hedgewars/Data/Graphics/FirstAid.png | GFDL 1.2 |
+| game/assets/gfx/arms/Utility.png | hedgewars-src/share/hedgewars/Data/Graphics/Utility.png | GFDL 1.2 |
+| game/assets/gfx/arms/Portal.png | hedgewars-src/share/hedgewars/Data/Graphics/Portal.png | GFDL 1.2 |
+| game/public/girder_masks.json | hedgewars-src/share/hedgewars/Data/Graphics/amGirder.png 에서 땅 모양만 뽑음 (tools_girder_masks.js) | GFDL 1.2 |
+| game/assets/snd/mineimpact.ogg, mineimpact.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/mineimpact.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/minetick.ogg, minetick.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/minetick.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/Droplet1.ogg, Droplet1.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/Droplet1.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/Hellish.ogg, Hellish.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/Hellish.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/whipcrack.ogg, whipcrack.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/whipcrack.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/placed.ogg, placed.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/placed.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/baseballbat.ogg, baseballbat.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/baseballbat.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/steam.ogg, steam.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/steam.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/mortar.ogg, mortar.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/mortar.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/molotov.ogg, molotov.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/molotov.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/hell_growl.ogg, hell_growl.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/hell_growl.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/hell_ooff.ogg, hell_ooff.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/hell_ooff.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/hell_ow.ogg, hell_ow.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/hell_ow.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/hell_ugh.ogg, hell_ugh.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/hell_ugh.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/melonimpact.ogg, melonimpact.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/melonimpact.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/drillgun.ogg, drillgun.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/drillgun.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/hammer.ogg, hammer.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/hammer.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/plane.ogg, plane.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/plane.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/graveimpact.ogg, graveimpact.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/graveimpact.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/firepunch_hit.ogg, firepunch_hit.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/firepunch_hit.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/dynamitefuse.ogg, dynamitefuse.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/dynamitefuse.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/dynamiteimpact.ogg, dynamiteimpact.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/dynamiteimpact.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Laugh.ogg, v_Laugh.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Laugh.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Incoming.ogg, v_Incoming.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Incoming.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Reinforcements.ogg, v_Reinforcements.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Reinforcements.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch1.ogg, v_Firepunch1.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch1.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch2.ogg, v_Firepunch2.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch2.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch3.ogg, v_Firepunch3.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch3.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch4.ogg, v_Firepunch4.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch4.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch5.ogg, v_Firepunch5.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch5.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Firepunch6.ogg, v_Firepunch6.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Firepunch6.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Melon.ogg, v_Melon.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Melon.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/snd/v_Watchthis.ogg, v_Watchthis.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/voices/Default/Watchthis.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |

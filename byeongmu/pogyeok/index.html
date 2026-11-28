@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="hw-version" content="11.1ea692bcb027">
+<meta name="hw-version" content="12.bacc4ccd62b8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -115,7 +115,7 @@
   .empty .bighog { height:130px; margin:0; }
   .empty .emptyText { font-size:19px; color:var(--text); }
   .empty .row { width:min(420px, 100%); }
-  #homeMain.noRooms .toolbar button, #homeMain.noRooms table.rooms thead { display:none; }
+  #homeMain.noRooms .toolbar button:not(#btnRanking):not(#btnPractice), #homeMain.noRooms table.rooms thead { display:none; }
   /* 계급: 모자 쓴 고슴도치 얼굴 + 계급 이름 + 닉네임 (띄어 씀) */
   .rbadge { display:inline-flex; align-items:center; gap:6px; vertical-align:middle; }
   .rbadge img { image-rendering:pixelated; flex:none; }
@@ -240,6 +240,15 @@
   #emoteBox label { grid-column:1 / span 4; font-size:12px; }
   #kickBox { position:absolute; left:50%; transform:translateX(-50%); bottom:64px; display:none; z-index:8; padding:4px 8px; gap:6px; align-items:center; }
   #kickBox.on { display:flex; }
+  /* 묶음 3 순위표 (메뉴, 9차 스킨 칸 안) */
+  .rankList { text-align:left; font-size:14px; max-height:46vh; overflow:auto; }
+  .rankList .rr { display:flex; align-items:center; gap:8px; padding:3px 6px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .rankList .rr.me { background:rgba(255,224,102,.18); }
+  .rankList .pl { width:44px; text-align:right; font-weight:bold; } .rankList .pl img { width:22px; vertical-align:middle; }
+  .rankList .nk { flex:1; } .rankList .vl { font-weight:bold; }
+  .rankMe { max-height:none; border-top:2px solid #ffe066; margin-top:4px; }
+  #game #btnReset { position:absolute; display:none; z-index:6; font-size:12px; padding:2px 8px; left:50%; transform:translateX(-50%); bottom:62px; }
+  #game.practice #btnReset { display:block; }
   #touch { position:absolute; inset:auto 0 0 0; height:0; display:none; }
   #touch.on { display:block; }
   .tb { position:absolute; width:58px; height:58px; touch-action:none; opacity:.75; background-size:contain; background-repeat:no-repeat; background-position:center; }
@@ -364,7 +373,7 @@
 @media (max-width:700px){#aiStages{grid-template-columns:repeat(5,1fr)}}
 @media (max-height:480px){#aiStages{grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0}#aiStages button{padding:3px 0 2px;font-size:14px}#aiStages button img{height:16px}}
 </style>
-<link rel="stylesheet" href="skin9.css?v=1ea692bcb027">
+<link rel="stylesheet" href="skin9.css?v=bacc4ccd62b8">
 </head>
 <body class="s9">
 <div id="conn">서버와 연결이 끊겼습니다. 다시 연결하는 중…</div>
@@ -420,6 +429,8 @@
       <button id="btnCreate" class="primary"><img src="assets/ui/new.png" alt="">방 만들기</button>
       <button id="btnJoin"><img src="assets/skin/icon_play.png" alt="">방 들어가기</button>
       <button id="btnAI"><img src="assets/ui/teamicon.png" alt="" style="height:18px">AI 대전</button>
+      <button id="btnPractice" class="sec"><img src="assets/ui/Target.png" alt="" style="height:18px" onerror="this.remove()">연습</button>
+      <button id="btnRanking" class="sec"><img src="assets/ui/StatsMedal1.png" alt="" style="height:18px">순위</button>
     </div>
     <div class="tablebox">
       <table class="rooms">
@@ -438,6 +449,29 @@
 </section>
 
 <div id="ctxMenu"><div id="ctxWho"></div><button id="ctxReport">신고</button><button id="ctxBlock">채팅·표현 안 보기</button><button id="ctxKick">내보내기</button><button id="ctxVote">강퇴 투표</button><button id="ctxClose">닫기</button></div>
+<section id="rankDlg" class="screen modal">
+  <div class="box">
+    <h1><img src="assets/ui/StatsMedal1.png" alt="" style="height:22px;vertical-align:middle"> 순위</h1>
+    <div class="seg" id="rankTabs"><button data-t="exp">계급</button><button data-t="wins">대전 승수</button><button data-t="ai">AI 최고 단계</button><button data-t="week">이번 주</button></div>
+    <div class="small" id="rankNote"></div>
+    <div id="rankList" class="rankList"></div>
+    <div id="rankMe" class="rankList rankMe"></div>
+    <div class="row"><button id="btnRankClose">닫기</button></div>
+  </div>
+</section>
+<section id="practiceDlg" class="screen modal">
+  <div class="box">
+    <h1>연습</h1>
+    <div class="small">혼자서 모든 무기·도구를 무한으로 써 봅니다. 턴 시간이 없고, 과녁 고슴도치는 체력이 다 떨어지면 다시 채워집니다. 경험치·전적에는 들어가지 않습니다.</div>
+    <div class="row">
+      <div><label for="prDiff">지형</label><select id="prDiff"><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option></select></div>
+      <div><label for="prTheme">테마</label><select id="prTheme"><option value="">무작위</option></select></div>
+      <div><label for="prWind">바람</label><select id="prWind"><option value="none">없음</option><option value="weak">약함</option><option value="strong">강함</option><option value="random" selected>무작위</option></select></div>
+      <div><label for="prTargets">과녁</label><select id="prTargets"><option value="1">1마리</option><option value="3" selected>3마리</option><option value="5">5마리</option></select></div>
+    </div>
+    <div class="row"><button id="btnPracticeGo" class="primary">연습 시작</button><button id="btnPracticeCancel">취소</button></div>
+  </div>
+</section>
 <section id="createDlg" class="screen modal">
   <div class="box">
     <h1><img src="assets/ui/new.png" alt="" style="height:22px;vertical-align:middle"> 방 만들기</h1>
@@ -462,6 +496,7 @@
       <div><label for="lobbyMax">인원 (방장)</label><select id="lobbyMax"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option></select></div>
       <div><label for="turnSel">턴 시간 (방장)</label><select id="turnSel"><option value="0">기본</option><option value="30000">30초</option><option value="45000">45초</option><option value="60000">60초</option></select></div>
       <div><label for="windMode">바람 (방장)</label><select id="windMode"><option value="gradual">서서히</option><option value="original">원본(매 턴)</option><option value="none">없음</option></select></div>
+      <div><label for="toolMode">로프·낙하산 (방장)</label><select id="toolMode"><option value="inf">무제한</option><option value="orig">원본 (로프 4, 낙하산 2)</option></select></div>
       <div><label for="hogs">고슴도치 (방장)</label><select id="hogs"><option value="1">1마리</option><option value="2">2마리</option><option value="3">3마리</option><option value="4">4마리</option></select></div>
     </div>
     <div id="mapPick">
@@ -505,6 +540,7 @@
     <div id="gtimers"></div>
   </div>
   <div id="topRight"><button id="btnSound">소리 켬</button><button id="btnQuit">나가기</button></div>
+  <button id="btnReset" class="hwr" title="연습: 모두 처음 위치로">처음 위치로</button>
   <button id="btnChat" class="hwr mmb" title="채팅 (T, 우리 팀 U)">채팅</button>
   <button id="btnEmote" class="hwr mmb" title="감정 표현">표현</button>
   <div id="gChat"><span id="gChatPfx">말:</span><input id="gChatIn" maxlength="100" autocomplete="off" enterkeyhint="send"></div>
@@ -625,10 +661,10 @@
   </div>
 </section>
 
-<script src="sim.js?v=1ea692bcb027"></script>
-<script src="landgen.js?v=1ea692bcb027"></script>
-<script src="mapgen.js?v=1ea692bcb027"></script>
-<script src="weapons.js?v=1ea692bcb027"></script>
-<script src="client.js?v=1ea692bcb027"></script>
+<script src="sim.js?v=bacc4ccd62b8"></script>
+<script src="landgen.js?v=bacc4ccd62b8"></script>
+<script src="mapgen.js?v=bacc4ccd62b8"></script>
+<script src="weapons.js?v=bacc4ccd62b8"></script>
+<script src="client.js?v=bacc4ccd62b8"></script>
 </body>
 </html>

@@ -24,6 +24,24 @@
   const WEAPONS = {
     bazooka: { name: '바주카', radius: 4, elasticity: 0.8, friction: 0.8, boom: 50, wind: true, timer: 0 },
     grenade: { name: '수류탄', radius: 5, elasticity: 0.8, friction: 0.8, boom: 50, wind: false, timer: 3000 },
+    // 묶음 3 (원본 uGearsList.pas 초기값, Boom 표). hit: 닿으면 터짐, timer: 시간 뒤 터짐
+    mortar: { radius: 4, elasticity: 0.2, friction: 0.08, boom: 20, wind: false, hit: true },
+    drill: { radius: 4, elasticity: 0.8, friction: 0.8, boom: 50, wind: true },
+    snowball: { radius: 4, elasticity: 0.8, friction: 0.8, boom: 0, wind: true, hit: true },
+    cluster: { radius: 5, elasticity: 0.8, friction: 0.8, boom: 20, wind: false, timer: 3000 },
+    clusterp: { radius: 2, elasticity: 0.8, friction: 0.8, boom: 25, wind: false, hit: true },
+    melon: { radius: 6, elasticity: 0.8, friction: 0.995, boom: 75, wind: false, timer: 3000 },
+    melonp: { radius: 4, elasticity: 0.8, friction: 0.995, boom: 75, wind: false, hit: true },
+    hellish: { radius: 4, elasticity: 0.5, friction: 0.96, boom: 90, wind: false, timer: 5000 },
+    molotov: { radius: 6, elasticity: 0.8, friction: 0.8, boom: 0, wind: false, hit: true },
+    gas: { radius: 5, elasticity: 0.8, friction: 0.8, boom: 20, wind: false, timer: 3000 },
+    smine: { radius: 2, elasticity: 0.55, friction: 0.995, boom: 30, wind: false },
+    airbomb: { radius: 5, elasticity: 0.55, friction: 0.995, boom: 30, wind: false, hit: true },
+    // 놓는 물건 (objs)
+    mine: { radius: 2, elasticity: 0.55, friction: 0.995, boom: 50, density: 1 },
+    dynamite: { radius: 3, elasticity: 0.55, friction: 0.03, boom: 75, density: 2 },
+    barrel: { radius: 16, elasticity: 0.4, friction: 0.995, boom: 75, density: 6 },
+    crate: { radius: 16, elasticity: 0.3, friction: 0.995, boom: 25, density: 1 },
   };
   const HOG = { radius: HH_RADIUS, elasticity: 0.35, friction: 0.999, density: 3 };
 

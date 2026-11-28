@@ -350,6 +350,7 @@
     b.dataset.arm = 1; b.textContent = '나가면 -30! 정말?'; setTimeout(() => { delete b.dataset.arm; b.textContent = '나가기'; }, 3000); return false; }
   $('hogs').onchange = () => send({ t: 'settings', hogs: +$('hogs').value });
   $('windMode').onchange = () => send({ t: 'windmode', mode: $('windMode').value });
+  $('toolMode').onchange = () => send({ t: 'toolmode', mode: $('toolMode').value });
   $('turnSel').onchange = () => send({ t: 'turntime', ms: +$('turnSel').value });
   $('lobbyMode').onchange = () => send({ t: 'mode', mode: $('lobbyMode').value });
   $('lobbyMax').onchange = () => send({ t: 'maxp', n: +$('lobbyMax').value });
@@ -436,6 +437,33 @@
     }
     $('aiInfo').textContent = `1단계부터 깨면 다음 단계가 열립니다. 처음 깬 단계만 경험치(단계 × 5). 져도·나가도 깎이지 않습니다. 지금 최고 ${u.aiBest || 0}단계.`;
   }
+  // ---- 묶음 3 순위표: 1분마다 서버가 다시 계산. 위 3명은 원본 메달 그림, 내 순위는 맨 아래 고정 ----
+  const RANK_FMT = { exp: (v) => v.toLocaleString() + ' 경험치', wins: (v) => v + '승', ai: (v) => v + '단계', week: (v) => (v > 0 ? '+' : '') + v.toLocaleString() };
+  function rankRow(r, tab) {
+    const d = document.createElement('div'); d.className = 'rr' + (r.me ? ' me' : '');
+    const pl = document.createElement('span'); pl.className = 'pl';
+    if (r.place <= 3) { const im = document.createElement('img'); im.src = 'assets/ui/StatsMedal' + r.place + '.png'; im.alt = r.place + '위'; pl.append(im); } else pl.textContent = r.place + '위';
+    const nk = document.createElement('span'); nk.className = 'nk'; nk.append(faceImg(r.lv || 0, 22), document.createTextNode(' ' + r.nick));
+    const vl = document.createElement('span'); vl.className = 'vl'; vl.textContent = RANK_FMT[tab](r.value);
+    d.append(pl, nk, vl); return d;
+  }
+  function onRanking(m) {
+    for (const b of document.querySelectorAll('#rankTabs button')) b.classList.toggle('primary', b.dataset.t === m.tab);
+    $('rankList').replaceChildren(...(m.list.length ? m.list.map(r => rankRow(r, m.tab)) : [Object.assign(document.createElement('div'), { className: 'small', textContent: '아직 순위에 오른 사람이 없습니다.' })]));
+    $('rankMe').replaceChildren(...(m.me ? [rankRow(Object.assign({}, m.me, { me: true }), m.tab)] : [Object.assign(document.createElement('div'), { className: 'small', textContent: '나는 아직 순위에 없습니다 (사람 대전이나 AI 대전을 한 판 하면 오릅니다).' })]));
+    $('rankNote').textContent = `모두 ${m.total}명 · ${new Date(m.at + 9 * 3600e3).toISOString().slice(11, 16)} 기준 (1분마다 갱신)` + (m.tab === 'week' ? ` · 이번 주는 ${m.week} 월요일 0시부터` : '');
+  }
+  $('btnRanking').onclick = () => { send({ t: 'ranking', tab: S.rankTab || 'exp' }); $('rankDlg').classList.add('on'); };
+  for (const b of document.querySelectorAll('#rankTabs button')) b.onclick = () => { S.rankTab = b.dataset.t; send({ t: 'ranking', tab: b.dataset.t }); };
+  $('btnRankClose').onclick = () => $('rankDlg').classList.remove('on');
+  // ---- 묶음 3 연습 모드 ----
+  $('btnPractice').onclick = async () => {
+    try { const cat = await loadCatalog(); const th = Object.keys(cat.themes).filter(t => !cat.themes[t].hidden).sort(); if ($('prTheme').options.length <= 1) for (const t of th) $('prTheme').append(new Option(t, t)); } catch (e) {}
+    $('practiceDlg').classList.add('on');
+  };
+  $('btnPracticeCancel').onclick = () => $('practiceDlg').classList.remove('on');
+  $('btnPracticeGo').onclick = () => { $('practiceDlg').classList.remove('on'); send({ t: 'practice', diff: $('prDiff').value, theme: $('prTheme').value, wind: $('prWind').value, targets: +$('prTargets').value }); };
+  $('btnReset').onclick = () => send({ t: 'practicereset' });
   $('btnAI').onclick = () => { renderAI(); $('aiStageDesc').textContent = ''; $('aiDlg').classList.add('on'); };
   $('btnAI2').onclick = () => $('btnAI').click();
   $('btnAiClose').onclick = () => { $('aiDlg').classList.remove('on'); $('aiMaps').style.display = 'none'; $('aiStages').style.display = ''; };
@@ -704,6 +732,7 @@
   $('btnReady').onclick = () => { const me = S.lobby && S.lobby.players.find(p => p.id === S.me); send({ t: 'ready', on: !(me && me.ready) }); };
 
   function onMsg(m) {
+    if (m.t === 'ranking') return onRanking(m);
     if (m.t === 'chat') return onChat(m.ch, m.m);
     if (m.t === 'chathist') { chatHist[m.ch] = []; for (const x of m.list || []) pushLine(m.ch, x); renderChat('chatLobby', ['lobby']); renderChat('chatRoom', ['room']); return; }
     if (m.t === 'chaterr') { const t = m.msg; if (S.game) addCaption(t, '#ff8080', 'message2', 2500); else { $('homeErr').textContent = t; $('lobbyErr').textContent = t; } return; }
@@ -821,6 +850,7 @@
     renderMapPick(L, isHost);
     $('hogs').value = L.hogs; $('hogs').disabled = !isHost;
     $('windMode').value = L.windMode || 'gradual'; $('windMode').disabled = !isHost;
+    $('toolMode').value = L.toolMode || 'inf'; $('toolMode').disabled = !isHost;
     $('turnSel').value = String(L.turnSel || 0); $('turnSel').disabled = !isHost;
     $('lobbyMode').value = L.mode; $('lobbyMode').disabled = !isHost;
     if ($('lobbyMax').dataset.team !== String(team)) { fillMax($('lobbyMax'), team, L.max); $('lobbyMax').dataset.team = String(team); }
@@ -967,6 +997,7 @@
   }
   // 판 결과 (서버가 계산한 값만 보여줌): 순위 아이콘은 원본 StatsMedal
   function showResult(m) {
+    if (m.mode === 'practice') return;
     const b = $('resBody'); b.innerHTML = '';
     $('btnAiNext').style.display = 'none'; $('btnAiRetry').style.display = 'none'; $('aiContNote').style.display = 'none'; $('btnCloseResult').textContent = '확인';
     if (m.mode === 'ai') return showAIResult(m);
@@ -1065,7 +1096,8 @@
     };
     W = G.land.W; H = G.land.H; G.water0 = G.land.waterY; G.waterY = G.water0; G.cam.x = W / 2; G.cam.y = H / 2;
     for (const t of m.teams) for (const h of t.hogs) G.hogs[h.id] = { id: h.id, name: h.name, team: t, hp: h.hp || 100 };
-    G.ai = m.ai || null;
+    G.ai = m.ai || null; G.practice = m.practice || null;
+    $('game').classList.toggle('practice', !!G.practice);
     buildLand(G);
     for (const b of m.booms) carveCanvas(G, b[0], b[1], b[2]);
     raiseWater(G, m.waterY == null ? G.water0 : m.waterY);
@@ -1222,6 +1254,8 @@
     } else if (k === 'dig') {                 // 곡괭이·토치 (서버와 같은 계산: Sim.carve / Sim.carveRect)
       for (const sh of e[1]) { if (sh[0] === 'c') carveCanvas(G, sh[1], sh[2], sh[3]); else carveRectCanvas(G, sh); }
       checkLand(G, e[2]);
+    } else if (k === 'refill') {
+      if (e[1] < 0) addCaption('모두 처음 위치로', '#ffffff', 'message2', 1500);
     } else if (k === 'afk') {
       const t = G.teams.find(t => t.id === e[1]); if (t) { const was = t.afk || 0; t.afk = e[2];
         if (t.pid === S.me && e[2] > was) addCaption(e[2] >= 2 ? '자리 비움: 턴 시간이 10초로 줄었습니다. 조작하면 풀립니다' : '아무 조작 없이 차례가 지났습니다 (자리 비움 1회)', '#ffcc00', 'message2', 3500); }
@@ -1680,7 +1714,8 @@
     const cur = G.hogs[s.cur];
     // 타이머
     let ty = Math.max(6, 0);
-    if (playing) {
+    if (playing && G.practice && s.st === 'turn') { const t = boxTex('연습: 턴 시간 없음', '#ffffff', small ? 12 : 13); drawBox(t, Math.round(cw / 2 - t.w / 2), ty); ty += t.h + 2; }
+    else if (playing) {
       const sec = String(Math.max(0, Math.ceil(s.tl / 1000)));
       const low = s.st === 'turn' && s.tl <= 10000;                     // 10초 이하: 빨갛게, 크게 (1-나)
       const dig = s.st === 'retreat' || low ? IMG.BigDigitsRed : IMG.BigDigits;
@@ -1858,6 +1893,7 @@
       $('wCur').disabled = !mine || s.st !== 'turn'; $('wCur').title = A.name + ': 무기 고르기 (Tab · 오른쪽 클릭 · F1~F3)';
       $('wShots').textContent = '';   // 남은 발·도망 시간은 캔버스 글상자로 (14번)
       if (G.lastWp && G.lastWp !== s.wp && s.cur === G.lastWpCur) addCaption(A.name, '#ffffff', 'ammoinfo');
+      if (G.practice && G.lastWp !== s.wp && A.desc) addCaption(A.desc.split(/(?<=[.다])\s/)[0], '#ffffff', 'message', 4000);   // 연습: 고른 무기의 조작법 한 줄
       if (s.wp === 'teleport' && mine && s.st === 'turn' && G.lastWp !== s.wp) addCaption('지도에서 갈 곳을 누르세요', '#ffffff', 'ammostate', 2500);       // 원본: 고른 무기 이름 (capgrpAmmoinfo)
       G.lastWp = s.wp; G.lastWpCur = s.cur;
       if ($('ammoMenu').classList.contains('on')) renderAmmo(G);
