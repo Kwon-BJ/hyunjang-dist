@@ -457,7 +457,7 @@
   $('btnAiRetry').onclick = () => { if (S.maintOn) return; $('result').classList.remove('on'); send({ t: 'ai', stage: S.aiResult.stage }); };
   const aiTag = (n) => { const t = document.createElement('span'); t.className = 'aiTag'; t.textContent = 'AI 최고 ' + n + '단계'; return t; };
   // ---- 운영자 ----
-  $('btnAdmin').onclick = () => { send({ t: 'admin', op: 'list' }); $('admin').classList.add('on'); };
+  $('btnAdmin').onclick = () => { send({ t: 'admin', op: 'list' }); send({ t: 'admin', op: 'social' }); $('admin').classList.add('on'); };
   $('btnCloseAdmin').onclick = () => $('admin').classList.remove('on');
   $('btnBackupNow').onclick = () => { $('adminBackup').textContent = '백업 중…'; send({ t: 'admin', op: 'backup' }); };
   $('btnMaint5').onclick = () => send({ t: 'admin', op: 'maint', min: 5 });
@@ -485,6 +485,7 @@
       s.innerHTML = `<img src="assets/ui/${u.suspended ? 'unlock' : 'lock'}.png" alt="" style="height:12px">${u.suspended ? '정지 해제' : '정지'}`;
       s.onclick = () => send({ t: 'admin', op: u.suspended ? 'unsuspend' : 'suspend', id: u.id });
       c.append(r, s);
+      for (const [min, t] of [[10, '채팅 금지 10분'], [1440, '1일'], [0, '채팅 금지 해제']]) { const b = document.createElement('button'); b.className = 'mini'; b.textContent = t; b.onclick = () => send({ t: 'admin', op: 'mute', id: u.id, min }); c.append(b); }   // 2-나
       if (!u.admin) {   // 계정 삭제: 두 번 눌러야 지워짐 (실수 방지)
         const d = document.createElement('button'); d.className = 'mini'; d.textContent = '삭제';
         d.onclick = () => { if (d.dataset.arm) send({ t: 'admin', op: 'delete', id: u.id }); else { d.dataset.arm = 1; d.textContent = '정말 삭제?'; d.style.color = '#ff9090'; setTimeout(() => { delete d.dataset.arm; d.textContent = '삭제'; d.style.color = ''; }, 4000); } };
@@ -513,7 +514,209 @@
   };
 
   // ---------------- 서버 메시지 ----------------
+  // ================= 2-나: 채팅·감정 표현·준비·강퇴·공지·신고·차단 =================
+  const blocked = new Set((() => { try { return JSON.parse(localStorage.getItem('hw_block') || '[]'); } catch (e) { return []; } })());
+  const saveBlocked = () => { try { localStorage.setItem('hw_block', JSON.stringify([...blocked])); } catch (e) {} };
+  const optGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v === '1'; } catch (e) { return d; } };
+  const optSet = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} };
+  const chatHist = { lobby: [], room: [], team: [] };
+  // 채팅 한 줄 (글은 textContent 로만 넣음: 코드로 해석하지 않음)
+  function chatEl(ch, m) {
+    const d = document.createElement('div'); d.className = 'chatLine' + (m.sys ? ' sys' : '') + (ch === 'team' ? ' team' : '');
+    if (!m.sys) { const im = faceImg(m.lv || 0, 18); d.append(im); const b = document.createElement('b'); b.textContent = (ch === 'team' ? '[팀] ' : '') + m.nick + ':'; d.append(b); }
+    d.append(document.createTextNode(m.text));
+    if (m.uid) { d.dataset.uid = m.uid; d.dataset.nick = m.nick; d.dataset.ch = ch; }
+    return d;
+  }
+  function renderChat(boxId, chs) {
+    const box = $(boxId); if (!box) return; const L = box.querySelector('.chatLines');
+    const all = chs.flatMap(ch => chatHist[ch].map(m => [ch, m])).sort((a, b) => a[1].id - b[1].id).filter(([, m]) => !m.uid || !blocked.has(m.uid));
+    const atEnd = L.scrollTop + L.clientHeight >= L.scrollHeight - 8;
+    L.replaceChildren(...all.slice(-50).map(([ch, m]) => chatEl(ch, m)));
+    if (atEnd) L.scrollTop = L.scrollHeight;
+  }
+  function onChat(ch, m, quiet) {
+    pushLine(ch, m);
+    renderChat('chatLobby', ['lobby']); renderChat('chatRoom', ['room']);
+    const G = S.game;
+    if (G && (ch === 'room' || ch === 'team') && !quiet && !(m.uid && blocked.has(m.uid))) {
+      const text = m.sys ? m.text : (ch === 'team' ? '[팀] ' : '') + m.nick + ': ' + m.text;
+      G.chat = (G.chat || []).concat([{ text, color: m.sys ? '#90ff90' : ch === 'team' ? '#ffffa0' : '#ffffff', t: performance.now(), uid: m.uid, nick: m.nick, ch }]).slice(-20);
+    }
+  }
+  function pushLine(ch, m) { const l = chatHist[ch]; if (!l.some(x => x.id === m.id)) { l.push(m); if (l.length > 50) l.shift(); } }
+  function sendChat(ch, input) {
+    const text = input.value.trim(); if (!text) return;
+    send({ t: 'chat', ch, text }); input.value = '';
+  }
+  for (const id of ['chatLobby', 'chatRoom']) {
+    const box = $(id), inp = box.querySelector('input'), btn = box.querySelector('button');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(box.dataset.ch, inp); } });
+    btn.onclick = () => sendChat(box.dataset.ch, inp);
+    const L = box.querySelector('.chatLines');
+    L.addEventListener('contextmenu', (e) => { const ln = e.target.closest('.chatLine'); if (ln && ln.dataset.uid) { e.preventDefault(); openCtx(e.clientX, e.clientY, ln.dataset.uid, ln.dataset.nick, ln.dataset.ch); } });
+    longPress(L, (e, t) => { const ln = t.closest('.chatLine'); if (ln && ln.dataset.uid) openCtx(e.clientX, e.clientY, ln.dataset.uid, ln.dataset.nick, ln.dataset.ch); });
+  }
+  function longPress(el, fn) {
+    let tm = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; const t = e.target; tm = setTimeout(() => fn(e, t), 550); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'pointermove']) el.addEventListener(ev, () => clearTimeout(tm));
+  }
+  // 이름·채팅 줄 메뉴: 신고, 개인 차단(기기에 기억), 방장 내보내기(대기실), 강퇴 투표(경기)
+  let ctxSel = null;
+  function openCtx(x, y, uid, nick, ch, pid) {
+    if (!uid || (S.user && uid === S.user.id)) return;
+    ctxSel = { uid, nick, ch, pid };
+    $('ctxWho').textContent = nick;
+    $('ctxBlock').textContent = blocked.has(uid) ? '다시 보기 (차단 풀기)' : '채팅·표현 안 보기';
+    const L = S.lobby, inLobby = L && L.phase === 'lobby' && !S.game, inGame = !!S.game && !S.game.ai;
+    const p = L && L.players.find(q => q.uid === uid || q.id === pid);
+    if (p) ctxSel.pid = p.id;
+    $('ctxKick').style.display = inLobby && L.host === S.me && p ? '' : 'none';
+    $('ctxVote').style.display = inGame && p ? '' : 'none';
+    const m = $('ctxMenu'); m.classList.add('on');
+    m.style.left = Math.min(x, innerWidth - 170) + 'px'; m.style.top = Math.min(y, innerHeight - 190) + 'px';
+  }
+  const closeCtx = () => { $('ctxMenu').classList.remove('on'); ctxSel = null; };
+  $('ctxClose').onclick = closeCtx;
+  $('ctxReport').onclick = () => { if (ctxSel) send({ t: 'report', uid: ctxSel.uid, ch: ctxSel.ch || (S.game || S.lobby ? 'room' : 'lobby') }); closeCtx(); };
+  $('ctxBlock').onclick = () => { if (ctxSel) { if (blocked.has(ctxSel.uid)) blocked.delete(ctxSel.uid); else blocked.add(ctxSel.uid); saveBlocked(); renderChat('chatLobby', ['lobby']); renderChat('chatRoom', ['room']); } closeCtx(); };
+  $('ctxKick').onclick = () => { if (ctxSel && ctxSel.pid) send({ t: 'kick', pid: ctxSel.pid }); closeCtx(); };
+  $('ctxVote').onclick = () => { if (ctxSel && ctxSel.pid) send({ t: 'kickvote', pid: ctxSel.pid }); closeCtx(); };
+  document.addEventListener('pointerdown', (e) => { if (ctxSel && !e.target.closest('#ctxMenu')) closeCtx(); });
+  // 공지 (로비 위쪽, 9차 스킨 띠)
+  function renderNotice() {
+    const n = S.notice, on = !!(n && (!n.until || Date.parse(n.until) > Date.now()));
+    $('noticeBar').classList.toggle('on', on);
+    if (on) { $('noticeText').textContent = n.text; $('noticeBy').textContent = (n.by ? n.by + ' · ' : '') + new Date(Date.parse(n.at) + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' '); }
+  }
+  setInterval(() => { if (S.notice && S.notice.until) renderNotice(); }, 30000);
+  // 경기 중 채팅 입력 (원본: T = 채팅, U = 우리 팀 채팅, Enter = 보내기, Esc = 닫기)
+  function openGameChat(team) {
+    const G = S.game; if (!G) return;
+    G.chatCh = team && G.mode === 'team' ? 'team' : 'room';
+    $('gChatPfx').textContent = G.chatCh === 'team' ? '팀에게:' : '말:';
+    releaseAllKeys(); for (const k in keys) setKey(k, false);
+    $('gChat').classList.add('on'); $('gChatIn').focus();
+  }
+  function closeGameChat() { $('gChat').classList.remove('on'); $('gChatIn').blur(); }
+  $('gChatIn').addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); const G = S.game; sendChat(G && G.chatCh || 'room', $('gChatIn')); closeGameChat(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeGameChat(); }
+  });
+  $('btnChat').onclick = () => { if ($('gChat').classList.contains('on')) closeGameChat(); else openGameChat(false); };
+  // 감정 표현 (원본 고슴도치 동작 그림 + 원본 말풍선)
+  const EMOTES = [['ㅋㅋㅋ', 'Happy', 14], ['나이스!', 'Hurrah', 14], ['아깝다', 'Sad', 14], ['살려줘', 'Bubble', 19], ['미안', 'Kowtow', 12], ['빨리!', 'Juggle', 49], ['GG', 'Wave', 16], ['흥', 'Shrug', 24]];
+  const EIMG = {}; for (const n of ['SpeechCorner', 'SpeechEdge', 'SpeechTail', 'Happy', 'Hurrah', 'Sad', 'Bubble', 'Kowtow', 'Juggle', 'Wave', 'Shrug']) { const im = new Image(); im.src = 'assets/gfx/emote/' + n + '.png'; EIMG[n] = im; }
+  {
+    const box = $('emoteBox');
+    EMOTES.forEach(([t], i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { send({ t: 'emote', i }); box.classList.remove('on'); }; box.append(b); });
+    const lb = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = optGet('hw_emotes', true);
+    cb.onchange = () => optSet('hw_emotes', cb.checked); lb.append(cb, document.createTextNode(' 다른 사람 표현 보기')); box.append(lb);
+    $('btnEmote').onclick = () => { const r = $('btnEmote').getBoundingClientRect(); box.style.left = Math.max(4, Math.min(innerWidth - 260, r.left)) + 'px'; box.style.top = (r.bottom + 4) + 'px'; box.classList.toggle('on'); };
+  }
+  // 원본 RenderSpeechBubbleTex: 모서리·가장자리·꼬리 그림 + 흰 바탕 + 검은 글자
+  const bubbleCache = new Map();
+  function bubbleTex(text) {
+    if (bubbleCache.has(text)) return bubbleCache.get(text);
+    const C = EIMG.SpeechCorner, E = EIMG.SpeechEdge, T = EIMG.SpeechTail; if (!C.width || !E.width || !T.width) return null;
+    const m = document.createElement('canvas').getContext('2d'); m.font = 'bold 13px ' + HUDFONT;
+    const w = Math.max(8, Math.ceil(m.measureText(text).width)), th = 16, cw = 12, chh = 9, ew = 25, eh = 9;
+    const tw = Math.floor((w - (cw - ew) * 2) / ew) * ew + ew, tH = Math.max(ew, Math.floor(((th + 2) - (chh - ew) * 2) / ew) * ew);
+    const W = tw + cw * 2, H = tH + chh * 2 - eh + T.height;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const flip = (im, dx, dy, fx, fy) => { x.save(); x.translate(dx + (fx ? im.width : 0), dy + (fy ? im.height : 0)); x.scale(fx ? -1 : 1, fy ? -1 : 1); x.drawImage(im, 0, 0); x.restore(); };
+    x.fillStyle = '#ffffff'; x.fillRect(eh, eh, W - eh * 2, tH + chh * 2 - eh * 2);
+    flip(C, 0, 0, false, false); flip(C, 0, tH + chh - 1, false, true); flip(C, W - cw - 1, tH + chh - 1, true, true); flip(C, W - cw - 1, 0, true, false);
+    for (let xx = cw; xx < W - cw - 1; xx += ew) { flip(E, xx, 0, false, false); flip(E, xx, tH + chh * 2 - eh - 1, false, true); }
+    for (let yy = chh; yy < tH + chh; yy += ew) {
+      x.save(); x.translate(W - eh - 1 + eh, yy); x.rotate(Math.PI / 2); x.drawImage(E, 0, 0); x.restore();
+      x.save(); x.translate(0, yy + ew); x.rotate(-Math.PI / 2); x.drawImage(E, 0, 0); x.restore();
+    }
+    x.drawImage(T, cw, tH + chh * 2 - eh - 1);
+    x.font = 'bold 13px ' + HUDFONT; x.fillStyle = '#101010'; x.textBaseline = 'top';
+    x.fillText(text, eh + 1 + Math.floor((W - eh * 2 - w) / 2), eh + Math.floor((tH + chh * 2 - eh * 2 - th) / 2));
+    const r = { c, w: W, h: H }; bubbleCache.set(text, r); return r;
+  }
+  function drawEmotes(G, view, now) {
+    if (!G.emotes) return;
+    G.emotes = G.emotes.filter(e => now - e.t < 3000);
+    for (const e of G.emotes) {
+      const h = view.hogs.find(x => x.id === e.hog); if (!h || G.deadIds.has(e.hog)) continue;
+      const b = bubbleTex(EMOTES[e.i][0]); if (!b) continue;
+      const ts = tagScale(), nameTop = h.y - 16 - 12 * ts - 14 * ts - 8 * ts;
+      const k = ts * (G.cam.z < 0.8 ? 1.3 : 1);                                   // 휴대폰·축소 화면에서도 읽히게 (이름표와 같은 배율)
+      ctx.drawImage(b.c, Math.round(h.x - 14 * k), Math.round(nameTop - b.h * k), b.w * k, b.h * k);       // 꼬리 끝이 이름표 바로 위
+    }
+  }
+  // 고슴도치 동작 그림 (원본 Wavez: 칸 32px 세로 16칸씩, Interval 125ms, 저글링은 38ms)
+  function emoteFrame(G, id, now) {
+    const e = G.emotes && G.emotes.find(x => x.hog === id && now - x.t < 3000); if (!e) return null;
+    const [, name, frames] = EMOTES[e.i], im = EIMG[name]; if (!im || !im.width) return null;
+    const iv = name === 'Juggle' ? 38 : 125, f = Math.floor((now - e.t) / iv) % frames, fw = name === 'Wave' ? 64 : 32, fh = name === 'Bubble' ? 38 : 32, rows = Math.floor(im.height / fh);
+    return { im, sx: Math.floor(f / rows) * fw, sy: (f % rows) * fh, fw, fh };
+  }
+  // 강퇴 투표 상자 (경기 화면 원본 글상자)
+  function onKickVote(m) {
+    const box = $('kickBox');
+    if (m.end) { box.classList.remove('on'); if (S.game) addCaption(m.pass ? `${m.nick}님을 강퇴했습니다` : `${m.nick}님 강퇴 투표 부결`, '#ffffff', 'message', 3000); return; }
+    const myP = S.lobby && S.lobby.players.find(p => p.id === S.me), iAmTarget = m.target === S.me, voted = (m.voted || []).includes(S.me);
+    $('kickText').textContent = `${m.nick} 강퇴 투표 (${m.by}): 찬성 ${m.yes} / 필요 ${m.need} · ${m.left}초`;
+    $('kickYes').style.display = $('kickNo').style.display = iAmTarget || voted || !myP ? 'none' : '';
+    box.classList.add('on');
+  }
+  $('kickYes').onclick = () => { send({ t: 'kickans', yes: true }); $('kickYes').style.display = $('kickNo').style.display = 'none'; };
+  $('kickNo').onclick = () => { send({ t: 'kickans', yes: false }); $('kickYes').style.display = $('kickNo').style.display = 'none'; };
+  // 내 차례 알림: 소리(원본 Yessir) + 진동 + 탭 제목 깜빡임
+  let titleBlink = 0; const baseTitle = document.title;
+  function turnAlert() {
+    if (optGet('hw_vibrate', true) && navigator.vibrate) try { navigator.vibrate([120, 60, 120]); } catch (e) {}
+    if (document.hidden && !titleBlink) { let k = 0; titleBlink = setInterval(() => { document.title = (k++ % 2) ? baseTitle : '★ 내 차례! ' + baseTitle; }, 700); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && titleBlink) { clearInterval(titleBlink); titleBlink = 0; document.title = baseTitle; } });
+  // 운영자: 공지·금지어·신고·채팅 금지·조치 기록
+  function renderSocialAdmin(v) {
+    if (!v || !v.words) return;
+    if (document.activeElement !== $('wordsIn')) $('wordsIn').value = v.words.join('\n');
+    if (document.activeElement !== $('allowIn')) $('allowIn').value = (v.allow || []).join('\n');
+    const n = v.notice; $('noticeCur').textContent = n && n.on ? `지금 공지: "${n.text}"${n.until ? ' (' + n.until.slice(0, 16).replace('T', ' ') + ' UTC까지)' : ''}` : '공지 꺼짐';
+    if (n && document.activeElement !== $('noticeIn')) $('noticeIn').value = n.text || '';
+    const RL = $('reportList'); RL.replaceChildren();
+    const open = v.reports.filter(r => r.state === 'open');
+    if (!open.length) RL.textContent = '처리할 신고 없음';
+    for (const r of open) {
+      const d = document.createElement('div'); d.style.margin = '4px 0';
+      const head = document.createElement('div'); head.textContent = `#${r.id} ${r.at.slice(5, 16).replace('T', ' ')} UTC · ${r.reporter} → ${r.target} (${r.where})`; d.append(head);
+      const pre = document.createElement('div'); pre.style.opacity = '.85'; pre.style.whiteSpace = 'pre-wrap'; pre.textContent = (r.lines || []).join('\n') || '(채팅 없음)'; d.append(pre);
+      const row = document.createElement('div');
+      for (const [a, t] of [['mute10', '채팅 금지 10분'], ['mute1d', '채팅 금지 1일'], ['suspend', '정지'], ['ignore', '무시']]) { const b = document.createElement('button'); b.className = 'mini'; b.textContent = t; b.onclick = () => send({ t: 'admin', op: 'reportdo', rid: r.id, action: a }); row.append(b); }
+      d.append(row); RL.append(d);
+    }
+    const ML = $('muteList'); ML.replaceChildren();
+    const ms = Object.entries(v.mutes || {}); if (!ms.length) ML.textContent = '없음';
+    for (const [uid, m] of ms) { const d = document.createElement('div'); d.textContent = `${uid}: ${m.until ? new Date(m.until).toISOString().slice(5, 16).replace('T', ' ') + ' UTC까지' : '계속'} (${m.by}) `; const b = document.createElement('button'); b.className = 'mini'; b.textContent = '해제'; b.onclick = () => send({ t: 'admin', op: 'mute', id: uid, min: 0 }); d.append(b); ML.append(d); }
+    const AL = $('actionList'); AL.replaceChildren(...(v.actions || []).slice(0, 50).map(a => { const d = document.createElement('div'); d.textContent = `${a.at.slice(5, 16).replace('T', ' ')} ${a.by} → ${a.target || '-'}: ${a.what}${a.why ? ' (' + a.why + ')' : ''}`; return d; }));
+  }
+  $('btnNoticeOn').onclick = () => { const u = $('noticeUntil').value; send({ t: 'admin', op: 'notice', on: true, text: $('noticeIn').value, until: u ? new Date(u).toISOString() : null }); };
+  $('btnNoticeOff').onclick = () => send({ t: 'admin', op: 'notice', on: false, text: $('noticeIn').value });
+  $('btnWordsSave').onclick = () => send({ t: 'admin', op: 'words', words: $('wordsIn').value, allow: $('allowIn').value });
+  $('btnReady').onclick = () => { const me = S.lobby && S.lobby.players.find(p => p.id === S.me); send({ t: 'ready', on: !(me && me.ready) }); };
+
   function onMsg(m) {
+    if (m.t === 'chat') return onChat(m.ch, m.m);
+    if (m.t === 'chathist') { chatHist[m.ch] = []; for (const x of m.list || []) pushLine(m.ch, x); renderChat('chatLobby', ['lobby']); renderChat('chatRoom', ['room']); return; }
+    if (m.t === 'chaterr') { const t = m.msg; if (S.game) addCaption(t, '#ff8080', 'message2', 2500); else { $('homeErr').textContent = t; $('lobbyErr').textContent = t; } return; }
+    if (m.t === 'notice') { S.notice = m.n; renderNotice(); if (m.n && S.game) addCaption('공지: ' + m.n.text, '#ffffff', 'message', 5000); return; }
+    if (m.t === 'reported') { const t = m.dup ? '오늘 이미 신고한 사람입니다.' : '신고했습니다. 운영자가 확인합니다.'; if (S.game) addCaption(t, '#ffffff', 'message2', 2500); else { $('homeErr').textContent = t; $('lobbyErr').textContent = t; } return; }
+    if (m.t === 'kicked') { $('homeErr').textContent = m.msg; return; }
+    if (m.t === 'kickvote') return onKickVote(m);
+    if (m.t === 'emote') {
+      const G = S.game; if (!G) return;
+      if (m.uid !== (S.user && S.user.id) && (blocked.has(m.uid) || !optGet('hw_emotes', true))) return;
+      G.emotes = (G.emotes || []).filter(e => e.hog !== m.hog).concat([{ hog: m.hog, i: m.i, t: performance.now() }]);
+      return;
+    }
     if (m.t === 'ver') return onVersion(m);
     if (m.t === 'maint') return onMaint(m);
     if (m.t === 'site') return onSite(m);
@@ -564,6 +767,7 @@
     if (m.t === 'me') { S.user = m.user; renderMe(); if (S.showMe) { S.showMe = false; renderMyInfo(m.user); } return; }
     if (m.t === 'admin') {
       if (m.error) { $('adminMsg').textContent = m.error; return; }
+      if (m.words) { renderSocialAdmin(m); if (m.op !== 'social') $('adminMsg').textContent = m.op === 'notice' ? '공지를 바꿨습니다.' : m.op === 'words' ? '금지어를 저장했습니다.' : '처리했습니다.'; return; }
       if (m.op === 'list' || m.op === 'backup') { renderAdmin(m.list); renderBackup(m.backup); if (m.maint) renderAdminMaint(m.maint); if (m.site) { S.adminInfo = { site: m.site, count: m.count, max: m.max, stale: m.stale }; renderAdminSite(); } }
       else if (m.op === 'site') { $('adminMsg').textContent = m.terms ? '이용 규칙을 고쳤습니다.' : '저장했습니다.'; $('termsEdit').style.display = 'none'; send({ t: 'admin', op: 'list' }); }
       else if (m.op === 'delete' || m.op === 'purge') { $('adminMsg').textContent = m.op === 'delete' ? `${m.id} 계정을 지웠습니다.` : `빈 계정 ${(m.deleted || []).length}개를 지웠습니다.`; send({ t: 'admin', op: 'list' }); }
@@ -608,6 +812,9 @@
       if (p.id === L.host) { const s = document.createElement('img'); s.src = 'assets/ui/roomadmin.png'; s.title = '방장'; s.width = 16; li.append(s); const t = document.createElement('span'); t.className = 'small'; t.textContent = '방장'; li.append(t); }
       if (p.id === S.me) { const s = document.createElement('span'); s.className = 'small'; s.textContent = '(나)'; li.append(s); }
       if (!p.connected) { const s = document.createElement('span'); s.className = 'small'; s.textContent = '연결 끊김'; li.append(s); }
+      if (p.id !== L.host && p.connected) { const s = document.createElement('span'); s.className = 'tag'; s.style.color = p.ready ? '#9dff9d' : '#ffcc66'; s.textContent = p.ready ? '준비' : (p.waitSec > 30 ? '준비 안 함 (30초 넘음)' : '준비 안 함'); li.append(s); }
+      if (L.host === S.me && p.id !== S.me) { const b = document.createElement('button'); b.className = 'mini plist-act'; b.textContent = '내보내기'; b.onclick = () => send({ t: 'kick', pid: p.id }); li.append(b); }
+      if (p.id !== S.me && p.uid) { li.addEventListener('contextmenu', (e) => { e.preventDefault(); openCtx(e.clientX, e.clientY, p.uid, p.nick, 'room', p.id); }); longPress(li, (e) => openCtx(e.clientX, e.clientY, p.uid, p.nick, 'room', p.id)); }
       $('plist').appendChild(li);
     }
     const isHost = L.host === S.me;
@@ -625,6 +832,10 @@
     if (conn.length < 2) why = '2명 이상 모이면 시작';
     else if (team && (conn.length < 4 || conn.length % 2)) why = '팀전은 4·6·8명(2대2~4대4)일 때 시작';
     else if (team && conn.filter(p => p.side === 0).length * 2 !== conn.length) why = '두 팀 인원을 같게 나눠 주세요';
+    else if (conn.some(p => p.id !== L.host && !p.ready)) why = '모두 준비하면 시작';
+    const meP = L.players.find(p => p.id === S.me);
+    $('btnReady').style.display = L.host !== S.me ? '' : 'none';
+    $('btnReady').textContent = meP && meP.ready ? '준비 취소' : '준비';
     $('btnStart').disabled = !isHost || !!why;
     $('btnStart').lastChild.textContent = isHost ? (why || '경기 시작') : '방장이 시작합니다';
     $('lobbyErr').textContent = '';
@@ -987,7 +1198,7 @@
       const t = G.teams.find(t => t.id === e[1]);
       G.cur = e[2]; G.lastTurnAt = performance.now(); G.cam.manual = 0; G.upcoming = e[4] || [];
       flash((t.pid === S.me ? '내 차례!' : t.name + ' 차례') + '  ·  ' + windText(e[3]), t.color);
-      if (t.pid === S.me) play('yessir');
+      if (t.pid === S.me) { play('yessir'); turnAlert(); }
       releaseAllKeys();
     } else if (k === 'fire') {
       play('release'); play(e[1] === 'bazooka' ? 'fire' : 'cover', 0.9); G.cam.manual = 0;
@@ -1011,6 +1222,9 @@
     } else if (k === 'dig') {                 // 곡괭이·토치 (서버와 같은 계산: Sim.carve / Sim.carveRect)
       for (const sh of e[1]) { if (sh[0] === 'c') carveCanvas(G, sh[1], sh[2], sh[3]); else carveRectCanvas(G, sh); }
       checkLand(G, e[2]);
+    } else if (k === 'afk') {
+      const t = G.teams.find(t => t.id === e[1]); if (t) { const was = t.afk || 0; t.afk = e[2];
+        if (t.pid === S.me && e[2] > was) addCaption(e[2] >= 2 ? '자리 비움: 턴 시간이 10초로 줄었습니다. 조작하면 풀립니다' : '아무 조작 없이 차례가 지났습니다 (자리 비움 1회)', '#ffcc00', 'message2', 3500); }
     } else if (k === 'deny') {
       const t = G.teams.find(t => t.id === e[1]); if (t && t.pid === S.me) addCaption('그곳으로는 갈 수 없습니다', '#ffffff', 'ammostate', 1600);
     } else if (k === 'hole') {
@@ -1177,6 +1391,7 @@
       drawRope(G, view);
       drawHogs(G, view, now);
       drawTeleCursor(G, view, now);
+      drawEmotes(G, view, now);
       drawProjs(G, view, now);
     }
     drawParts(G, now);
@@ -1260,7 +1475,9 @@
       ctx.save(); ctx.translate(sx, sy);
       if (rot) { ctx.rotate(rot.deg * Math.PI / 180); if (rot.dir < 0) ctx.scale(-1, 1); }
       else if (sign < 0) ctx.scale(-1, 1);
-      if (idle && HAND.Idle.width) ctx.drawImage(HAND.Idle, Math.floor(ifr / 16) * 32, (ifr % 16) * 32, 32, 32, -16, -16, 32, 32);
+      const ef = idle ? emoteFrame(G, h.id, now) : null;
+      if (ef) ctx.drawImage(ef.im, ef.sx, ef.sy, ef.fw, ef.fh, -ef.fw / 2, -ef.fh / 2, ef.fw, ef.fh);
+      else if (idle && HAND.Idle.width) ctx.drawImage(HAND.Idle, Math.floor(ifr / 16) * 32, (ifr % 16) * 32, 32, 32, -16, -16, 32, 32);
       else ctx.drawImage(IMG.Hedgehog, step * 32, pos * 32, 32, 32, -16, -16, 32, 32);
       const hat = HATS[info.team.rank || 0];
       const hatDy = idle ? (ifr === 2 || ifr === 7 || ifr === 12 ? 1 : ifr === 16 ? -1 : 0) : 0;   // 원본: 기본 자세 칸에 따라 모자를 1px 올리고 내림
@@ -1502,6 +1719,7 @@
     }
     // 안내 글 (원본 캡션): 타이머·차례 줄 아래부터 쌓음 (타이머를 가리지 않음)
     drawCaptions(G, now, cw, ty + 2, small);
+    drawGameChat(G, now, cw, ch, small);
     drawMinimap(G, view, now, cw, ch, small);
     drawOffscreen(G, view, now, cw, ch, small);
     // 팀 줄 (원본 RenderTeamsHealth): 이름 글상자 · 깃발 · 체력 막대(makeHealthBarTexture: 흰 테두리 글상자 안에 팀 색), 마리마다 칸막이(slider)
@@ -1518,6 +1736,8 @@
       const y = Math.round(ch - 3 - (rowsN - row) * rowH);
       if (hp <= 0) return;
       const nt = boxTex(t.name, t.color, npx); drawBox(nt, cx - nt.w - 16, y + (barH - nt.h) / 2);
+      (G.nameHits = G.nameHits || {})[t.id] = { x: cx - nt.w - 16, y: y + (barH - nt.h) / 2, w: nt.w, h: nt.h, t };
+      if ((t.afk || 0) >= 2) { const at = boxTex('자리 비움', '#ffcc00', npx - 1); drawBox(at, cx - nt.w - 20 - at.w, y + (barH - at.h) / 2); }
       const fh = Math.min(15, barH - 2), fwid = Math.round(fh * 22 / 15);
       if (IMG.flag_hedgewars.width) ctx.drawImage(IMG.flag_hedgewars, cx - Math.round(fwid / 2), y + Math.round((barH - fh) / 2), fwid, fh);
       const isCurTeam = cur && cur.team.id === t.id && playing, bw = Math.max(1, Math.round(barW * hp / maxHp));
@@ -1534,6 +1754,21 @@
   function mmLayout(cw, ch, small) {
     const w = Math.round(small ? Math.min(150, cw * 0.2) : Math.min(240, cw * 0.2)), h = Math.max(24, Math.round(w * H / W));
     return small ? { x: 8, y: 62, w, h } : { x: cw - w - 10, y: 46, w, h };
+  }
+  function drawGameChat(G, now, cw, ch, small) {
+    if (!G.chat || !G.chat.length) return;
+    const px = small ? 12 : 14, lh = px + 4, max = small ? 3 : 7, left = 62, top = $('gChat').classList.contains('on') ? 34 : 8;
+    const list = G.chat.filter(c => now - c.t < 12500).slice(-max);
+    ctx.font = 'bold ' + px + 'px ' + HUDFONT; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    list.forEach((c, i) => {
+      let text = c.text; const maxW = Math.max(120, cw * (small ? 0.36 : 0.45));
+      while (ctx.measureText(text).width > maxW && text.length > 4) text = text.slice(0, -2);
+      if (text !== c.text) text += '…';
+      const w = ctx.measureText(text).width + 4, y = top + i * lh;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(left, y, w, lh);
+      ctx.fillStyle = c.color; ctx.fillText(text, left + 2, y + 2);
+    });
+    ctx.textBaseline = 'alphabetic';
   }
   function drawMinimap(G, view, now, cw, ch, small) {
     const L = mmLayout(cw, ch, small), open = mmOpen();
@@ -1577,6 +1812,11 @@
     if (small) { t.style.left = L.x + 'px'; t.style.right = ''; me.style.left = (L.x + (open ? 0 : 52)) + 'px'; me.style.right = ''; me.style.top = (open ? y + 30 : y) + 'px'; }
     else { t.style.right = '10px'; t.style.left = ''; me.style.right = (open ? 96 : 62) + 'px'; me.style.left = ''; me.style.top = y + 'px'; }
     t.style.top = y + 'px';
+    const bc = $('btnChat'), be = $('btnEmote'); bc.classList.add('on'); be.classList.add('on');
+    const y2 = small ? (open ? y + 60 : y + 30) : y + 30;
+    if (small) { bc.style.left = L.x + 'px'; bc.style.right = ''; be.style.left = (L.x + 50) + 'px'; be.style.right = ''; }
+    else { bc.style.right = '62px'; bc.style.left = ''; be.style.right = '10px'; be.style.left = ''; }
+    bc.style.top = be.style.top = y2 + 'px';
   }
   function myHogId(G) {
     const s = G.last; if (!s) return 0;
@@ -1745,6 +1985,8 @@
     else if (/^F([1-9]|10)$/.test(e.key)) { e.preventDefault(); slotKey(+e.key.slice(1) - 1); }
     else if (e.key === 'Escape') toggleAmmo(false);
     else if (e.key === 'h' || e.key === 'H' || e.key === 'Home') goMyHog();
+    else if (e.key === 't' || e.key === 'T') { e.preventDefault(); openGameChat(false); }
+    else if (e.key === 'u' || e.key === 'U') { e.preventDefault(); openGameChat(true); }
     else if (e.key === 'm' || e.key === 'M') $('mmToggle').click();
     else if (e.key >= '1' && e.key <= '5') send({ t: 'gtimer', s: +e.key });
   });
@@ -1770,7 +2012,10 @@
   $('mmToggle').onclick = () => { try { localStorage.setItem('hw_mm', mmOpen() ? '0' : '1'); } catch (e) {} if (S.game) S.game.mmBtnKey = ''; };
   function goMyHog() { const G = S.game; if (!G) return; const id = myHogId(G); if (id) { G.cam.goto = id; G.cam.manual = performance.now() + 4000; } }
   $('btnMyHog').onclick = goMyHog;
-  cv.addEventListener('contextmenu', (e) => { if (S.game) { e.preventDefault(); toggleAmmo(); } });   // 오른쪽 클릭 = 무기 메뉴 (원본)
+  function nameAt(cx, cy) { const G = S.game; if (!G || !G.nameHits) return null; for (const k in G.nameHits) { const r = G.nameHits[k]; if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) return r.t; } return null; }
+  function teamCtx(t, x, y) { if (!t || t.ai || !t.uid) return false; openCtx(x, y, t.uid, t.name, 'room', t.pid); return true; }
+  cv.addEventListener('contextmenu', (e) => { if (S.game) { e.preventDefault(); if (teamCtx(nameAt(e.clientX, e.clientY), e.clientX, e.clientY)) return; toggleAmmo(); } });   // 오른쪽 클릭 = 무기 메뉴 (원본), 팀 이름 위면 신고·차단 메뉴
+  longPress(cv, (e) => { teamCtx(nameAt(e.clientX, e.clientY), e.clientX, e.clientY); });
   tapBtn('tTimer', () => $('gtimers').classList.toggle('on'));          // 휴대폰: 누르면 1~5초 선택 창
   $('wTimer').onclick = () => $('gtimers').classList.toggle('on');
   for (const id of ['tJump', 'tHJump']) {

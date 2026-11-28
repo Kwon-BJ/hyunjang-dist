@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="hw-version" content="10.1c2b46b087df">
+<meta name="hw-version" content="11.1ea692bcb027">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -158,7 +158,7 @@
   /* ===== 경기 화면 원본 방식 (10차 1-나 10번) =====
      글상자 .hwr = 원본 WriteInRoundRect: 흰 테두리 2px·모서리 한 칸 깎임·거의 검정(#000010) 속·DejaVu 굵은 글씨, 그림자·그라데이션 없음
      무기 창 = 원본 AmmoMenu: 검은 바탕, 회색(160,160,160) 칸줄·테두리 2px, 왼쪽 F 줄 글씨, 아래 줄 이름·남은 수, 올린 칸은 Slot.png */
-  #game .hwr, #game #topRight button, #game .tb .lbl, #game #wTimer, #game #wShots:not(:empty) {
+  #game .hwr, #game #topRight button, #game .tb .lbl, #game #emoteBox button, #game #kickBox button, #game #wTimer, #game #wShots:not(:empty) {
     background:#000010; color:#fff; border:2px solid #fff; border-radius:2px; box-shadow:none; text-shadow:none;
     font:bold 13px HWLatin, HWKr, sans-serif; clip-path:polygon(1px 0, calc(100% - 1px) 0, 100% 1px, 100% calc(100% - 1px), calc(100% - 1px) 100%, 1px 100%, 0 calc(100% - 1px), 0 1px); }
   #game #topRight button:active, #game #wTimer:active { background:#fff; color:#000010; border-color:#000010; }
@@ -208,6 +208,38 @@
   #game .mmb { position:absolute; display:none; z-index:6; font-size:12px; padding:2px 6px; min-height:0; line-height:16px; }
   #game .mmb.on { display:block; }
   body.touch #game .mmb { font-size:11px; padding:2px 5px; }
+  /* 2-나 채팅·공지 (메뉴 = 9차 스킨 안의 기존 칸 모양) */
+  .chatBox { margin-top:8px; }
+  .chatLines { height:90px; overflow:auto; text-align:left; font-size:13px; line-height:1.45; padding:4px 8px; background:rgba(4,8,32,.78); border:2px solid #6f7aa6; border-radius:10px; color:#fff; }
+  body.s9 #homeMain > .chatBox { width:min(940px, 100%); align-self:center; flex:none; }
+  #homeMain .chatLines { height:64px; }
+  @media (max-height:500px) {   /* 휴대폰 가로: 채팅은 한 줄 (최근 글 | 입력칸 | 보내기) */
+    .chatBox { display:flex; gap:4px; align-items:center; margin-top:4px; }
+    .chatLines, #homeMain .chatLines { height:30px; flex:1; min-width:0; font-size:12px; line-height:1.3; padding:2px 6px; overflow:hidden; }
+    .chatLines .chatLine { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chatIn { flex:1.2; margin-top:0; } .chatIn input { padding-top:3px; padding-bottom:3px; }
+    .tablebox .empty .bighog { height:52px; width:auto; }
+  }
+  .chatLine { cursor:context-menu; word-break:break-all; }
+  .chatLine img { width:18px; height:18px; vertical-align:-4px; margin-right:3px; }
+  .chatLine b { margin-right:4px; }
+  .chatLine.sys { color:#90ff90; } .chatLine.team b { color:#ffffa0; } .chatLine.err { color:#ff8080; }
+  .chatIn { display:flex; gap:4px; margin-top:4px; } .chatIn input { flex:1; min-width:0; }
+  .noticeBar { display:none; align-items:center; gap:6px; margin:0 auto 6px; }
+  .noticeBar.on { display:flex; } .noticeBar img { height:20px; } #noticeBy { font-size:11px; opacity:.75; }
+  .plist-act { margin-left:4px; }
+  #ctxMenu { position:fixed; z-index:80; display:none; flex-direction:column; gap:2px; padding:4px; background:#000010; border:2px solid #fff; border-radius:2px; color:#fff; font:bold 13px HWLatin, HWKr, sans-serif; }
+  #ctxMenu.on { display:flex; } #ctxMenu button { background:#000010; color:#fff; border:1px solid #a0a0a0; padding:4px 8px; font:inherit; text-align:left; }
+  #ctxWho { padding:2px 4px; opacity:.8; }
+  /* 경기 중 채팅 입력: 원본 uChat 입력 줄 (반투명 검은 바탕, 하늘색 머리말) */
+  #gChat { position:absolute; left:62px; top:8px; display:none; z-index:7; background:rgba(0,0,0,.5); padding:2px 4px; font:bold 14px HWLatin, HWKr, sans-serif; }
+  #gChat.on { display:flex; align-items:center; gap:4px; } #gChatPfx { color:#00ffff; }
+  #gChatIn { background:transparent; border:0; outline:0; color:#fff; font:inherit; width:min(420px, 50vw); padding:0; }
+  #emoteBox { position:absolute; display:none; z-index:8; padding:4px; grid-template-columns:repeat(4, auto); gap:3px; }
+  #emoteBox.on { display:grid; } #emoteBox button { font:bold 13px HWLatin, HWKr, sans-serif; padding:4px 6px; }
+  #emoteBox label { grid-column:1 / span 4; font-size:12px; }
+  #kickBox { position:absolute; left:50%; transform:translateX(-50%); bottom:64px; display:none; z-index:8; padding:4px 8px; gap:6px; align-items:center; }
+  #kickBox.on { display:flex; }
   #touch { position:absolute; inset:auto 0 0 0; height:0; display:none; }
   #touch.on { display:block; }
   .tb { position:absolute; width:58px; height:58px; touch-action:none; opacity:.75; background-size:contain; background-repeat:no-repeat; background-position:center; }
@@ -332,7 +364,7 @@
 @media (max-width:700px){#aiStages{grid-template-columns:repeat(5,1fr)}}
 @media (max-height:480px){#aiStages{grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0}#aiStages button{padding:3px 0 2px;font-size:14px}#aiStages button img{height:16px}}
 </style>
-<link rel="stylesheet" href="skin9.css?v=1c2b46b087df">
+<link rel="stylesheet" href="skin9.css?v=1ea692bcb027">
 </head>
 <body class="s9">
 <div id="conn">서버와 연결이 끊겼습니다. 다시 연결하는 중…</div>
@@ -382,6 +414,7 @@
       <button id="btnAdmin" class="sec" style="display:none"><img src="assets/skin/icon_gear.png" alt="">운영자</button>
       <button id="btnLogout" class="sec"><img src="assets/skin/icon_exit.png" alt="">로그아웃</button></div>
     </div>
+    <div id="noticeBar" class="tbar noticeBar" role="status"><img src="assets/skin/icon_megaphone.png" alt=""><span id="noticeText"></span><span id="noticeBy"></span></div>
     <div class="toolbar">
       <span id="roomCount" class="grow"></span>
       <button id="btnCreate" class="primary"><img src="assets/ui/new.png" alt="">방 만들기</button>
@@ -399,10 +432,12 @@
         <div class="row"><button id="btnCreate2" class="primary"><img src="assets/ui/new.png" alt="">방 만들기</button><button id="btnAI2"><img src="assets/ui/teamicon.png" alt="">AI 대전</button></div>
       </div>
     </div>
+    <div class="chatBox" id="chatLobby" data-ch="lobby"><div class="chatLines"></div><div class="chatIn"><input maxlength="100" placeholder="로비 채팅 (Enter로 보내기)" autocomplete="off"><button class="mini">보내기</button></div></div>
     <div class="row" style="margin-top:0"><div class="err" id="homeErr" style="flex:3"></div><div class="small" id="lobbyCredits" style="text-align:right"><a href="#" class="lnkCredits">출처·라이선스</a></div></div>
   </div>
 </section>
 
+<div id="ctxMenu"><div id="ctxWho"></div><button id="ctxReport">신고</button><button id="ctxBlock">채팅·표현 안 보기</button><button id="ctxKick">내보내기</button><button id="ctxVote">강퇴 투표</button><button id="ctxClose">닫기</button></div>
 <section id="createDlg" class="screen modal">
   <div class="box">
     <h1><img src="assets/ui/new.png" alt="" style="height:22px;vertical-align:middle"> 방 만들기</h1>
@@ -443,8 +478,9 @@
     </div>
     <div class="row" id="mapPrevRow"><canvas id="mapPrev" width="256" height="128"></canvas>
       <div style="flex:1;min-width:140px"><div class="small" id="mapDesc"></div><button id="btnReroll" style="display:none">다시 뽑기</button></div></div>
-    <div class="row"><button id="btnStart" class="primary"><img src="assets/ui/Start.png" alt="">경기 시작</button><button id="btnLeave"><img src="assets/ui/Exit.png" alt="" style="height:18px">나가기</button></div>
+    <div class="row"><button id="btnStart" class="primary"><img src="assets/ui/Start.png" alt="">경기 시작</button><button id="btnReady" class="primary" style="display:none">준비</button><button id="btnLeave"><img src="assets/ui/Exit.png" alt="" style="height:18px">나가기</button></div>
     <div class="row"><button id="btnCopy">방 링크 복사</button></div>
+    <div class="chatBox" id="chatRoom" data-ch="room"><div class="chatLines"></div><div class="chatIn"><input maxlength="100" placeholder="방 채팅 (Enter로 보내기)" autocomplete="off"><button class="mini">보내기</button></div></div>
     <div class="err" id="lobbyErr"></div>
     <div class="small" id="keysHelp">PC: ←→ 걷기 · ↑↓ 조준 · 스페이스 = 발사(곡사 무기는 누르고 있다 떼기) · Enter 앞 점프 · Backspace 높이 점프(점프 중 한 번 더 = 뒤로 공중제비) · Tab·오른쪽 클릭·F1~F3 무기 메뉴 · 1~5 수류탄 타이머 · 끌기 화면 이동 · 휠 확대</div>
   </div>
@@ -469,6 +505,11 @@
     <div id="gtimers"></div>
   </div>
   <div id="topRight"><button id="btnSound">소리 켬</button><button id="btnQuit">나가기</button></div>
+  <button id="btnChat" class="hwr mmb" title="채팅 (T, 우리 팀 U)">채팅</button>
+  <button id="btnEmote" class="hwr mmb" title="감정 표현">표현</button>
+  <div id="gChat"><span id="gChatPfx">말:</span><input id="gChatIn" maxlength="100" autocomplete="off" enterkeyhint="send"></div>
+  <div id="emoteBox" class="hwr"></div>
+  <div id="kickBox" class="hwr"><span id="kickText"></span><button id="kickYes" class="hwr">찬성</button><button id="kickNo" class="hwr">반대</button></div>
   <button id="mmToggle" class="hwr mmb" title="미니맵 접기·펴기 (M)">지도 접기</button>
   <button id="btnMyHog" class="hwr mmb" title="화면을 내 고슴도치로 (H)">내 고슴도치</button>
   <div id="touch">
@@ -534,6 +575,16 @@
       <div class="row" style="margin-top:4px"><button id="btnTermsSave" class="mini primary" style="flex:none">저장</button><button id="btnTermsCancel" class="mini" style="flex:none">취소</button></div></div>
     <div id="adminMaint" class="small" style="margin:8px 0 2px"></div>
     <div class="row" style="margin-top:0;flex-wrap:wrap"><button id="btnMaint5" class="mini" style="flex:none">점검 예고 5분</button><button id="btnMaint10" class="mini" style="flex:none">점검 예고 10분</button><button id="btnMaintOff" class="mini" style="flex:none">예고 취소</button></div>
+    <div class="small" style="margin:8px 0 2px">공지 (로비 위쪽, 최대 80자)</div>
+    <div class="row" style="margin-top:0;flex-wrap:wrap"><input id="noticeIn" maxlength="80" placeholder="예: 오늘 밤 9시 8인전" style="flex:3"><input id="noticeUntil" type="datetime-local" style="flex:2" title="끝나는 시각 (비우면 끌 때까지)"></div>
+    <div class="row" style="margin-top:2px;flex-wrap:wrap"><button id="btnNoticeOn" class="mini primary" style="flex:none">공지 켜기</button><button id="btnNoticeOff" class="mini" style="flex:none">공지 끄기</button><span id="noticeCur" class="small"></span></div>
+    <div class="small" style="margin:8px 0 2px">금지어 (줄마다 하나, 채팅은 ***로 가리고 닉네임·방 제목·공지는 거절) / 예외 낱말</div>
+    <div class="row" style="margin-top:0"><textarea id="wordsIn" rows="3" style="flex:3"></textarea><textarea id="allowIn" rows="3" style="flex:2"></textarea></div>
+    <div class="row" style="margin-top:2px"><button id="btnWordsSave" class="mini" style="flex:none">금지어 저장</button></div>
+    <div class="small" style="margin:8px 0 2px">신고 (같은 사람을 하루에 여러 번 신고해도 1건)</div>
+    <div id="reportList" class="small"></div>
+    <div class="small" style="margin:8px 0 2px">채팅 금지 중</div><div id="muteList" class="small"></div>
+    <div class="small" style="margin:8px 0 2px">운영자 조치 기록 (최근)</div><div id="actionList" class="small" style="max-height:120px;overflow:auto"></div>
     <div id="adminMsg" class="notes"></div>
     <div id="adminList" style="overflow:auto"></div>
     <div class="row"><button id="btnCloseAdmin">닫기</button></div>
@@ -574,10 +625,10 @@
   </div>
 </section>
 
-<script src="sim.js?v=1c2b46b087df"></script>
-<script src="landgen.js?v=1c2b46b087df"></script>
-<script src="mapgen.js?v=1c2b46b087df"></script>
-<script src="weapons.js?v=1c2b46b087df"></script>
-<script src="client.js?v=1c2b46b087df"></script>
+<script src="sim.js?v=1ea692bcb027"></script>
+<script src="landgen.js?v=1ea692bcb027"></script>
+<script src="mapgen.js?v=1ea692bcb027"></script>
+<script src="weapons.js?v=1ea692bcb027"></script>
+<script src="client.js?v=1ea692bcb027"></script>
 </body>
 </html>

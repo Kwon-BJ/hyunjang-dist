@@ -379,3 +379,14 @@ land.json 은 map.png + mask.png 를 원본 규칙(SetLand)으로 계산한 땅 
 | game/assets/snd/ufo.ogg, ufo.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/ufo.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
 | game/assets/snd/jetpackboost.ogg, jetpackboost.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/jetpackboost.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
 | game/assets/snd/blowtorch.ogg, blowtorch.mp3 | hedgewars-src/share/hedgewars/Data/Sounds/blowtorch.ogg (mp3는 ffmpeg 변환) | GFDL 1.2 |
+| game/assets/gfx/emote/SpeechCorner.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/SpeechCorner.png | GFDL 1.2 |
+| game/assets/gfx/emote/SpeechEdge.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/SpeechEdge.png | GFDL 1.2 |
+| game/assets/gfx/emote/SpeechTail.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/SpeechTail.png | GFDL 1.2 |
+| game/assets/gfx/emote/Kowtow.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Kowtow.png | GFDL 1.2 |
+| game/assets/gfx/emote/Sad.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Sad.png | GFDL 1.2 |
+| game/assets/gfx/emote/Wave.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Wave.png | GFDL 1.2 |
+| game/assets/gfx/emote/Hurrah.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Hurrah.png | GFDL 1.2 |
+| game/assets/gfx/emote/Shrug.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Shrug.png | GFDL 1.2 |
+| game/assets/gfx/emote/Juggle.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Juggle.png | GFDL 1.2 |
+| game/assets/gfx/emote/Bubble.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Bubble.png | GFDL 1.2 |
+| game/assets/gfx/emote/Happy.png | hedgewars-src/share/hedgewars/Data/Graphics/Hedgehog/Happy.png | GFDL 1.2 |
